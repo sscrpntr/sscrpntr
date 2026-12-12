@@ -2,19 +2,13 @@
 
 <p align="left"> <img src="https://komarev.com/ghpvc/?username=sscrpntr&label=Profile%20views&color=0e75b6&style=flat" alt="sscrpntr" /> </p>
 
-- 🔭 I’m currently working on own projects :)
+Currently working on @vangaroo.app 
 
-- 🌱 I’m currently learning about life (:
+💬 Ask me about **Importing cars**, I'll be happy to assist
 
-- 👯 Looking to collaborate on **any project related with business, cycling, or automotive industry**
+📫 How to reach me **sergiescarpenter@gmail.com**
 
-- 👨‍💻 All of my projects are available at [https://github.com/sscrpntr](https://github.com/sscrpntr)
-
-- 💬 Ask me about **Rails Routing**
-
-- 📫 How to reach me **sergiescarpenter@gmail.com**
-
-- 📄 Know about my experiences [https://www.linkedin.com/in/sergiescarpenter/](https://www.linkedin.com/in/sergiescarpenter/)
+📄 Know about my experiences https://www.linkedin.com/in/sergiescarpenter/
 
 <h3 align="left">Connect with me:</h3>
 <p align="left">
