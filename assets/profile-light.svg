@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 68" width="800" height="68" role="img" aria-labelledby="t d" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace">
+<title id="t">Profile</title><desc id="d">Focus, industry, development and infrastructure.</desc>
+<rect x="0.5" y="0.5" width="799" height="67" rx="6" fill="none" stroke="#d0d7de"/>
+<text x="100" y="28" font-size="9" text-anchor="middle" fill="#6e7781" font-weight="400" letter-spacing="1.6">FOCUS</text>
+<text x="100" y="49" font-size="13" text-anchor="middle" fill="#1f2328" font-weight="700" letter-spacing="0">Digital products</text>
+<line x1="200" y1="14" x2="200" y2="54" stroke="#e6e8eb"/>
+<text x="300" y="28" font-size="9" text-anchor="middle" fill="#6e7781" font-weight="400" letter-spacing="1.6">INDUSTRY</text>
+<text x="300" y="49" font-size="13" text-anchor="middle" fill="#1f2328" font-weight="700" letter-spacing="0">Mobility &amp; Business</text>
+<line x1="400" y1="14" x2="400" y2="54" stroke="#e6e8eb"/>
+<text x="500" y="28" font-size="9" text-anchor="middle" fill="#6e7781" font-weight="400" letter-spacing="1.6">DEVELOPMENT</text>
+<text x="500" y="49" font-size="13" text-anchor="middle" fill="#1f2328" font-weight="700" letter-spacing="0">Web &amp; Native</text>
+<line x1="600" y1="14" x2="600" y2="54" stroke="#e6e8eb"/>
+<text x="700" y="28" font-size="9" text-anchor="middle" fill="#6e7781" font-weight="400" letter-spacing="1.6">INFRASTRUCTURE</text>
+<text x="700" y="49" font-size="13" text-anchor="middle" fill="#1f2328" font-weight="700" letter-spacing="0">Self-hosted</text>
+</svg>

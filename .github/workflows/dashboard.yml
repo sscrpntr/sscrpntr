@@ -1,0 +1,63 @@
+name: Update development & training dashboard
+
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/dashboard/**"
+      - ".github/workflows/dashboard.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: dashboard
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run tests
+        run: python3 -m unittest discover -s tests -v
+
+      - name: Build charts from GitHub and Strava
+        env:
+          GH_STATS_TOKEN: ${{ secrets.GH_STATS_TOKEN }}
+          STRAVA_CLIENT_ID: ${{ secrets.STRAVA_CLIENT_ID }}
+          STRAVA_CLIENT_SECRET: ${{ secrets.STRAVA_CLIENT_SECRET }}
+          STRAVA_REFRESH_TOKEN: ${{ secrets.STRAVA_REFRESH_TOKEN }}
+          STRAVA_TOKEN_OUT: ${{ runner.temp }}/strava_refresh_token
+        run: python3 scripts/dashboard/build.py
+
+      # Strava can rotate the refresh token; keep the secret in sync even if a later step failed.
+      - name: Store rotated Strava refresh token
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GH_STATS_TOKEN }}
+          TOKEN_FILE: ${{ runner.temp }}/strava_refresh_token
+        run: |
+          if [ -s "$TOKEN_FILE" ]; then
+            gh secret set STRAVA_REFRESH_TOKEN --repo "$GITHUB_REPOSITORY" < "$TOKEN_FILE"
+            rm -f "$TOKEN_FILE"
+          fi
+
+      # Commits are authored by the Actions bot, which is not linked to the profile,
+      # so they do not count as contributions and do not distort the statistics.
+      - name: Commit updated charts
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets data
+          if git diff --cached --quiet; then
+            echo "No changes"
+            exit 0
+          fi
+          git commit -m "chore(dashboard): update stats [skip ci]"
+          git push

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 206" width="800" height="206" role="img" aria-labelledby="t d" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace">
+<title id="t">GitHub contributions, last 12 months</title><desc id="d">Contribution calendar (awaiting data).</desc>
+<rect x="0.5" y="0.5" width="799" height="205" rx="6" fill="none" stroke="#d0d7de"/>
+<text x="24" y="30" font-size="10" text-anchor="start" fill="#6e7781" font-weight="400" letter-spacing="1.6">CONTRIBUTIONS / LAST 12 MONTHS</text>
+<text x="400" y="110" font-size="11" text-anchor="middle" fill="#6e7781" font-weight="400" letter-spacing="2">AWAITING FIRST SYNC</text>
+</svg>
