@@ -1,6 +1,6 @@
 <div align="center">
 
-<img width="100%" src="assets/header.svg" alt="Sergi Escarpenter - Independent product builder" />
+<img width="100%" src="assets/header.svg" alt="Sergi E. - Independent product builder" />
 
 <a href="https://sscrpntr.com"><img src="https://img.shields.io/badge/WEBSITE-171717?style=flat-square&logo=googlechrome&logoColor=white" alt="Website" /></a>
 <a href="https://github.com/sscrpntr"><img src="https://img.shields.io/badge/GITHUB-171717?style=flat-square&logo=github&logoColor=white" alt="GitHub" /></a>
