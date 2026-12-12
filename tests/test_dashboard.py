@@ -268,10 +268,10 @@ class StravaTransport(unittest.TestCase):
 
 class HTTPDiagnostics(unittest.TestCase):
     def test_http_failure_names_endpoint_and_safe_reason_without_token(self):
-        body = b'{"message":"Authorization Error"}'
+        body = b'{"message":"Authorization Error","errors":[{"resource":"AccessToken","field":"scope","code":"missing"}]}'
         error = urllib.error.HTTPError("https://www.strava.com/api/v3/athlete/activities?page=1", 401, "Unauthorized", {}, io.BytesIO(body))
         with mock.patch("urllib.request.urlopen", side_effect=error):
-            with self.assertRaisesRegex(FetchError, r"HTTP 401 from www\.strava\.com/api/v3/athlete/activities \(Authorization Error\)"):
+            with self.assertRaisesRegex(FetchError, r"HTTP 401 from www\.strava\.com/api/v3/athlete/activities \(Authorization Error \[AccessToken\.scope\.missing\]\)"):
                 from common import post_json
                 post_json("https://www.strava.com/api/v3/athlete/activities?page=1", None,
                           {"Authorization": "Bearer do-not-log"}, method="GET")

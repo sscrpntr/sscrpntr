@@ -88,9 +88,22 @@ def post_json(url: str, payload: dict | None, headers: dict, *, form: bool = Fal
                 body = error.read(8192).decode("utf-8", "replace")
                 decoded = json.loads(body)
                 if isinstance(decoded, dict):
-                    # Only allow short human-readable API reason fields; never echo raw payloads.
+                    # Keep only allowlisted, bounded fields; never echo raw payloads.
                     candidates = [decoded.get(k) for k in ("message", "error_description", "error")]
                     reason = next((str(x) for x in candidates if isinstance(x, str) and x), "")
+                    failures = decoded.get("errors", [])
+                    if isinstance(failures, list):
+                        details = []
+                        for failure in failures[:3]:
+                            if not isinstance(failure, dict):
+                                continue
+                            parts = [str(failure.get(k, "")) for k in ("resource", "field", "code")]
+                            safe_parts = [re.sub(r"[^A-Za-z0-9_.:-]", "", item)[:48] for item in parts]
+                            detail = ".".join(item for item in safe_parts if item)
+                            if detail:
+                                details.append(detail)
+                        if details:
+                            reason = f"{reason} [{'; '.join(details)}]" if reason else "; ".join(details)
                 elif isinstance(decoded, list) and decoded and isinstance(decoded[0], dict):
                     reason = str(decoded[0].get("message", ""))
             except (UnicodeDecodeError, json.JSONDecodeError):
@@ -100,6 +113,7 @@ def post_json(url: str, payload: dict | None, headers: dict, *, form: bool = Fal
             reason = re.sub(r"(?<![A-Za-z0-9])[A-Za-z0-9_-]{32,}(?![A-Za-z0-9])", "[redacted]", reason)
             reason = re.sub(r"[\r\n\x00-\x1f]", " ", reason)[:240]
             detail = f" ({reason})" if reason else ""
+            error.close()
             last = f"HTTP {error.code} from {endpoint}{detail}"
             if error.code not in (429, 500, 502, 503, 504):
                 break
