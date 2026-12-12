@@ -5,8 +5,8 @@ Usage:
   build.py --render-only   re-render the SVGs from data/dashboard.json
   build.py --placeholder   write 'awaiting first sync' SVGs (no data)
 
-If any API fails, NOTHING is overwritten: the last valid charts stay in place and the
-run fails loudly. A failed request is never interpreted as a day without activity.
+Each source is fetched and persisted independently. A failed source keeps its last
+valid data; successful GitHub data can update the contribution calendar when Strava fails.
 """
 from __future__ import annotations
 
@@ -24,6 +24,8 @@ from common import CALENDAR_DAYS, WINDOW_DAYS, FetchError, today_madrid, window
 
 ROOT = Path(__file__).resolve().parents[2]
 DATA_FILE = ROOT / "data" / "dashboard.json"
+GITHUB_FILE = ROOT / "data" / "github.json"
+STRAVA_FILE = ROOT / "data" / "strava.json"
 ASSETS = ROOT / "assets"
 
 
@@ -80,26 +82,86 @@ def render_all(doc: dict | None) -> list[str]:
     return changed
 
 
-def fetch_everything() -> dict:
-    env = require_env("GH_STATS_TOKEN", "STRAVA_CLIENT_ID", "STRAVA_CLIENT_SECRET", "STRAVA_REFRESH_TOKEN")
+def _load(path: Path) -> dict | None:
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return None
+
+
+def fetch_sources() -> tuple[dict | None, dict | None, list[str]]:
+    """Fetch independently and persist each source only after a successful response."""
     today = today_madrid()
     start = window(today)[0]
+    errors: list[str] = []
+    github = _load(GITHUB_FILE)
+    strava = _load(STRAVA_FILE)
 
-    # Strava first: if the refresh token rotates, persist it before anything else can fail.
-    access, new_refresh = strava_api.refresh_access_token(
-        env["STRAVA_CLIENT_ID"], env["STRAVA_CLIENT_SECRET"], env["STRAVA_REFRESH_TOKEN"])
-    out = os.environ.get("STRAVA_TOKEN_OUT")
-    if out and new_refresh != env["STRAVA_REFRESH_TOKEN"]:
-        fd = os.open(out, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
-        with os.fdopen(fd, "w") as handle:
-            handle.write(new_refresh)
+    token = os.environ.get("GH_STATS_TOKEN")
+    if token:
+        fresh_github = dict(github or {})
+        try:
+            calendar = github_api.fetch_calendar(token, today)
+            fresh_github.update({"window_end": today.isoformat(),
+                                 "calendar": {"total": calendar["total"],
+                                             "days": {d.isoformat(): n for d, n in calendar["days"].items()}}})
+        except FetchError as error:
+            errors.append(f"GitHub contribution calendar: {error}")
+        try:
+            commits = github_api.fetch_commits_daily(token, start, today)
+            fresh_github.update({"window_end": today.isoformat(),
+                                 "commits": {d.isoformat(): n for d, n in commits.items()}})
+        except FetchError as error:
+            errors.append(f"GitHub daily commits: {error}")
+        if fresh_github != (github or {}):
+            write_if_changed(GITHUB_FILE, json.dumps(fresh_github, indent=1, sort_keys=True) + "\n")
+            github = fresh_github
+    else:
+        errors.append("GitHub: missing GH_STATS_TOKEN")
 
-    seconds = strava_api.fetch_daily_seconds(access, start, today)
-    commits = github_api.fetch_commits_daily(env["GH_STATS_TOKEN"], start, today)
-    calendar = github_api.fetch_calendar(env["GH_STATS_TOKEN"], today)
+    strava_env = [os.environ.get(k) for k in ("STRAVA_CLIENT_ID", "STRAVA_CLIENT_SECRET", "STRAVA_REFRESH_TOKEN")]
+    if all(strava_env):
+        try:
+            access, new_refresh = strava_api.refresh_access_token(*strava_env)
+            out = os.environ.get("STRAVA_TOKEN_OUT")
+            if out and new_refresh != strava_env[2]:
+                fd = os.open(out, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+                with os.fdopen(fd, "w") as handle:
+                    handle.write(new_refresh)
+            seconds = strava_api.fetch_daily_seconds(access, start, today)
+            fresh = {"window_end": today.isoformat(),
+                     "seconds": {d.isoformat(): n for d, n in seconds.items()}}
+            write_if_changed(STRAVA_FILE, json.dumps(fresh, indent=1, sort_keys=True) + "\n")
+            strava = fresh
+        except FetchError as error:
+            errors.append(f"Strava: {error}")
+    else:
+        errors.append("Strava: missing one or more STRAVA_* secrets")
+    return github, strava, errors
+
+
+def build_document(github: dict, strava: dict) -> dict:
+    today = today_madrid()
+    start = window(today)[0]
+    commits = {dt.date.fromisoformat(k): v for k, v in github["commits"].items()}
+    seconds = {dt.date.fromisoformat(k): v for k, v in strava["seconds"].items()}
+    calendar = {"total": github["calendar"]["total"],
+                "days": {dt.date.fromisoformat(k): v for k, v in github["calendar"]["days"].items()}}
     doc = assemble(today, commits, seconds, calendar)
     validate(doc)
     return doc
+
+
+def render_calendar_source(github: dict) -> list[str]:
+    today = today_madrid()
+    calendar = {"total": github["calendar"]["total"],
+                "days": {dt.date.fromisoformat(k): v for k, v in github["calendar"]["days"].items()}}
+    changed = []
+    for theme in ("dark", "light"):
+        path = ASSETS / f"calendar-{theme}.svg"
+        if write_if_changed(path, render.render_calendar(calendar, today, theme)):
+            changed.append(path.name)
+    return changed
 
 
 def main(argv: list[str]) -> int:
@@ -110,14 +172,25 @@ def main(argv: list[str]) -> int:
         doc = json.loads(DATA_FILE.read_text(encoding="utf-8"))
         print("Updated:", render_all(doc) or "nothing")
         return 0
-    try:
-        doc = fetch_everything()
-    except FetchError as error:
-        print(f"::error::Dashboard not updated, last valid charts kept: {error}")
-        return 1
-    write_if_changed(DATA_FILE, json.dumps(doc, indent=1, sort_keys=True) + "\n")
-    print("Updated:", render_all(doc) or "nothing")
-    return 0
+
+    github, strava, errors = fetch_sources()
+    changed: list[str] = []
+    if github and github.get("calendar"):
+        changed += render_calendar_source(github)
+    if github and strava:
+        try:
+            doc = build_document(github, strava)
+            write_if_changed(DATA_FILE, json.dumps(doc, indent=1, sort_keys=True) + "\n")
+            changed += render_all(doc)
+        except (FetchError, KeyError, ValueError) as error:
+            errors.append(f"Dashboard rendering: {error}")
+    else:
+        print("::warning::Combined chart retained because at least one source has no valid cached data")
+    if errors:
+        for error in errors:
+            print(f"::warning::Source not refreshed; last valid data retained: {error}")
+    print("Updated:", sorted(set(changed)) or "nothing")
+    return 1 if errors else 0
 
 
 if __name__ == "__main__":

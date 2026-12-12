@@ -2,6 +2,10 @@
 import datetime as dt
 import sys
 import tempfile
+import io
+import json
+import os
+import urllib.error
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -148,7 +152,7 @@ class FailureKeepsLastValidCharts(unittest.TestCase):
             (assets / "dashboard-dark.svg").write_text("LAST VALID")
             data.write_text("LAST VALID")
             with mock.patch.object(build, "ASSETS", assets), mock.patch.object(build, "DATA_FILE", data), \
-                    mock.patch.object(build, "fetch_everything", side_effect=FetchError("HTTP 503")):
+                    mock.patch.object(build, "fetch_sources", return_value=(None, None, ["GitHub: HTTP 503"])):
                 self.assertEqual(build.main([]), 1)
             self.assertEqual((assets / "dashboard-dark.svg").read_text(), "LAST VALID")
             self.assertEqual(data.read_text(), "LAST VALID")
@@ -195,3 +199,80 @@ class PanelsAndWidthTests(unittest.TestCase):
         self.assertLessEqual(right, render.WIDTH)
         for color in ("#161b22", "#0e4429", "#006d32", "#26a641", "#39d353"):
             self.assertIn(color, svg)
+
+
+class IndependentSources(unittest.TestCase):
+    def test_github_calendar_updates_when_strava_fails_and_cache_is_kept(self):
+        today = D(2026, 12, 12)
+        with tempfile.TemporaryDirectory() as tmp:
+            github_file, strava_file = Path(tmp) / "github.json", Path(tmp) / "strava.json"
+            previous_strava = {"window_end": today.isoformat(), "seconds": {today.isoformat(): 90}}
+            strava_file.write_text(json.dumps(previous_strava))
+            calendar = {"total": 2, "days": {today: 2}}
+            with mock.patch.object(build, "GITHUB_FILE", github_file), \
+                    mock.patch.object(build, "STRAVA_FILE", strava_file), \
+                    mock.patch.object(build, "today_madrid", return_value=today), \
+                    mock.patch.object(github_api, "fetch_commits_daily", return_value={today: 3}), \
+                    mock.patch.object(github_api, "fetch_calendar", return_value=calendar), \
+                    mock.patch.object(strava_api, "refresh_access_token", return_value=("access", "refresh")), \
+                    mock.patch.object(strava_api, "fetch_daily_seconds", side_effect=FetchError("HTTP 401 from www.strava.com/api/v3/athlete/activities (Authorization Error)")), \
+                    mock.patch.dict(os.environ, {"GH_STATS_TOKEN": "test-gh", "STRAVA_CLIENT_ID": "id", "STRAVA_CLIENT_SECRET": "secret", "STRAVA_REFRESH_TOKEN": "refresh"}, clear=True):
+                github, strava, errors = build.fetch_sources()
+            self.assertEqual(github["calendar"]["total"], 2)
+            self.assertEqual(strava, previous_strava)
+            self.assertEqual(json.loads(github_file.read_text())["commits"][today.isoformat()], 3)
+            self.assertIn("Strava:", errors[0])
+
+    def test_strava_refresh_rotation_is_persisted_before_activity_fetch(self):
+        today = D(2026, 12, 12)
+        with tempfile.TemporaryDirectory() as tmp:
+            github_file, strava_file, token_out = (Path(tmp) / n for n in ("github.json", "strava.json", "token"))
+            with mock.patch.object(build, "GITHUB_FILE", github_file), \
+                    mock.patch.object(build, "STRAVA_FILE", strava_file), \
+                    mock.patch.object(build, "today_madrid", return_value=today), \
+                    mock.patch.object(github_api, "fetch_commits_daily", side_effect=FetchError("GitHub down")), \
+                    mock.patch.object(strava_api, "refresh_access_token", return_value=("access-test", "rotated-test")), \
+                    mock.patch.object(strava_api, "fetch_daily_seconds", side_effect=FetchError("HTTP 401 from www.strava.com/api/v3/athlete/activities (Authorization Error)")), \
+                    mock.patch.dict(os.environ, {"STRAVA_CLIENT_ID": "id", "STRAVA_CLIENT_SECRET": "secret", "STRAVA_REFRESH_TOKEN": "old", "STRAVA_TOKEN_OUT": str(token_out)}, clear=True):
+                _, _, errors = build.fetch_sources()
+            self.assertEqual(token_out.read_text(), "rotated-test")
+            self.assertTrue(any("Strava:" in e for e in errors))
+            self.assertFalse(strava_file.exists())
+
+
+class StravaTransport(unittest.TestCase):
+    def test_refresh_uses_form_post_and_returns_rotated_token(self):
+        with mock.patch.object(strava_api, "post_json", return_value={"access_token": "a", "refresh_token": "r2"}) as post:
+            self.assertEqual(strava_api.refresh_access_token("id", "secret", "r1"), ("a", "r2"))
+        args, kwargs = post.call_args
+        self.assertEqual(args[0], strava_api.TOKEN_URL)
+        self.assertEqual(args[1], {"client_id": "id", "client_secret": "secret", "grant_type": "refresh_token", "refresh_token": "r1"})
+        self.assertTrue(kwargs["form"])
+        self.assertEqual(args[2]["Content-Type"], "application/x-www-form-urlencoded")
+
+    def test_activities_uses_bearer_header_and_get(self):
+        # urlopen response is parsed as JSON by post_json.
+        with mock.patch("urllib.request.urlopen") as open_url:
+            response = mock.MagicMock()
+            response.__enter__.return_value = response
+            response.__exit__.return_value = False
+            response.read.return_value = b"[]"
+            open_url.return_value = response
+            result = strava_api.fetch_daily_seconds("access-secret", D(2026, 12, 12), D(2026, 12, 12))
+        self.assertEqual(result, {})
+        request = open_url.call_args.args[0]
+        self.assertEqual(request.method, "GET")
+        self.assertEqual(request.get_header("Authorization"), "Bearer access-secret")
+        self.assertIn("/api/v3/athlete/activities", request.full_url)
+
+
+class HTTPDiagnostics(unittest.TestCase):
+    def test_http_failure_names_endpoint_and_safe_reason_without_token(self):
+        body = b'{"message":"Authorization Error"}'
+        error = urllib.error.HTTPError("https://www.strava.com/api/v3/athlete/activities?page=1", 401, "Unauthorized", {}, io.BytesIO(body))
+        with mock.patch("urllib.request.urlopen", side_effect=error):
+            with self.assertRaisesRegex(FetchError, r"HTTP 401 from www\.strava\.com/api/v3/athlete/activities \(Authorization Error\)"):
+                from common import post_json
+                post_json("https://www.strava.com/api/v3/athlete/activities?page=1", None,
+                          {"Authorization": "Bearer do-not-log"}, method="GET")
+        self.assertNotIn("do-not-log", str(error))

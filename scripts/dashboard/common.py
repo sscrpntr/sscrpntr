@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import datetime as dt
 import json
+import re
 import math
 import time
 import urllib.error
@@ -80,7 +81,26 @@ def post_json(url: str, payload: dict | None, headers: dict, *, form: bool = Fal
             with urllib.request.urlopen(request, timeout=timeout) as response:
                 return json.load(response)
         except urllib.error.HTTPError as error:
-            last = f"HTTP {error.code} from {urllib.parse.urlsplit(url).netloc}"
+            parsed = urllib.parse.urlsplit(url)
+            endpoint = f"{parsed.netloc}{parsed.path}"
+            reason = ""
+            try:
+                body = error.read(8192).decode("utf-8", "replace")
+                decoded = json.loads(body)
+                if isinstance(decoded, dict):
+                    # Only allow short human-readable API reason fields; never echo raw payloads.
+                    candidates = [decoded.get(k) for k in ("message", "error_description", "error")]
+                    reason = next((str(x) for x in candidates if isinstance(x, str) and x), "")
+                elif isinstance(decoded, list) and decoded and isinstance(decoded[0], dict):
+                    reason = str(decoded[0].get("message", ""))
+            except (UnicodeDecodeError, json.JSONDecodeError):
+                pass
+            reason = re.sub(r"(?i)(bearer\s+)[^\s,;]+", r"\1[redacted]", reason)
+            reason = re.sub(r"(?i)(client_secret|refresh_token|access_token)([=: ]+)[^&\s,;]+", r"\1\2[redacted]", reason)
+            reason = re.sub(r"(?<![A-Za-z0-9])[A-Za-z0-9_-]{32,}(?![A-Za-z0-9])", "[redacted]", reason)
+            reason = re.sub(r"[\r\n\x00-\x1f]", " ", reason)[:240]
+            detail = f" ({reason})" if reason else ""
+            last = f"HTTP {error.code} from {endpoint}{detail}"
             if error.code not in (429, 500, 502, 503, 504):
                 break
         except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as error:

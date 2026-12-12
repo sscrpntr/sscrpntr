@@ -28,6 +28,7 @@ jobs:
         run: python3 -m unittest discover -s tests -v
 
       - name: Build charts from GitHub and Strava
+        id: build
         env:
           GH_STATS_TOKEN: ${{ secrets.GH_STATS_TOKEN }}
           STRAVA_CLIENT_ID: ${{ secrets.STRAVA_CLIENT_ID }}
@@ -51,6 +52,7 @@ jobs:
       # Commits are authored by the Actions bot, which is not linked to the profile,
       # so they do not count as contributions and do not distort the statistics.
       - name: Commit updated charts
+        if: always() && steps.build.outcome != 'skipped' && steps.build.outcome != 'cancelled'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
