@@ -53,12 +53,7 @@ Independent product builder with a background in business management and the aut
 <img width="100%" src="assets/dashboard-dark.svg" alt="Daily GitHub commits versus daily Strava training hours, last 30 days">
 </picture>
 
-<picture>
-<source media="(prefers-color-scheme: light)" srcset="assets/calendar-light.svg">
-<img width="100%" src="assets/calendar-dark.svg" alt="GitHub contribution calendar, last 12 months">
-</picture>
-
-<sub>Commits are counted separately from total contributions (issues, pull requests and reviews). Training time is the Strava moving time of all sports. Only daily aggregates are published, never routes or locations. Days are Europe/Madrid. Updated every 6 hours by GitHub Actions. <a href="https://github.com/sscrpntr">View full contribution history.</a></sub>
+<sub>Training time is Strava moving time across all sports. Only daily aggregates are published, never routes or locations. Days are Europe/Madrid. Updated every 6 hours by GitHub Actions.</sub>
 
 ---
 

@@ -14,7 +14,6 @@ from zoneinfo import ZoneInfo
 TZ = ZoneInfo("Europe/Madrid")
 UTC = dt.timezone.utc
 WINDOW_DAYS = 30
-CALENDAR_DAYS = 365
 
 
 class FetchError(RuntimeError):

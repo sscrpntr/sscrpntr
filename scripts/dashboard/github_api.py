@@ -1,10 +1,9 @@
-"""GitHub GraphQL: daily commit contributions and the yearly contribution calendar."""
+"""GitHub GraphQL API for daily commit contributions."""
 from __future__ import annotations
 
 import datetime as dt
 
-from common import (CALENDAR_DAYS, UTC, FetchError, iso_z, madrid_midnight_utc,
-                    post_json, utc_iso_to_madrid_date)
+from common import UTC, FetchError, iso_z, madrid_midnight_utc, post_json, utc_iso_to_madrid_date
 
 API_URL = "https://api.github.com/graphql"
 
@@ -18,19 +17,6 @@ query($from: DateTime!, $to: DateTime!) {
           pageInfo { hasNextPage }
           nodes { occurredAt commitCount }
         }
-      }
-    }
-  }
-}
-"""
-
-CALENDAR_QUERY = """
-query($from: DateTime!, $to: DateTime!) {
-  viewer {
-    contributionsCollection(from: $from, to: $to) {
-      contributionCalendar {
-        totalContributions
-        weeks { contributionDays { date contributionCount } }
       }
     }
   }
@@ -79,21 +65,3 @@ def fetch_commits_daily(token: str, start: dt.date, end: dt.date) -> dict[dt.dat
         "to": iso_z(dt.datetime.now(UTC)),
     })
     return parse_commits(collection, start, end)
-
-
-def parse_calendar(collection: dict) -> dict:
-    calendar = collection["contributionCalendar"]
-    days = {}
-    for week in calendar["weeks"]:
-        for day in week["contributionDays"]:
-            days[dt.date.fromisoformat(day["date"])] = int(day["contributionCount"])
-    return {"total": int(calendar["totalContributions"]), "days": days}
-
-
-def fetch_calendar(token: str, today: dt.date) -> dict:
-    start = today - dt.timedelta(days=CALENDAR_DAYS - 1)
-    collection = _graphql(token, CALENDAR_QUERY, {
-        "from": iso_z(madrid_midnight_utc(start)),
-        "to": iso_z(dt.datetime.now(UTC)),
-    })
-    return parse_calendar(collection)

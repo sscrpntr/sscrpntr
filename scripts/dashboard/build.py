@@ -3,10 +3,10 @@
 Usage:
   build.py                 fetch data, update data/dashboard.json and assets/*.svg
   build.py --render-only   re-render the SVGs from data/dashboard.json
-  build.py --placeholder   write 'awaiting first sync' SVGs (no data)
+  build.py --placeholder   write 'awaiting first sync' chart SVGs (no data)
 
 Each source is fetched and persisted independently. A failed source keeps its last
-valid data; successful GitHub data can update the contribution calendar when Strava fails.
+valid data; the commits and training chart stay available when one source fails.
 """
 from __future__ import annotations
 
@@ -20,7 +20,7 @@ import github_api
 import panels
 import render
 import strava_api
-from common import CALENDAR_DAYS, WINDOW_DAYS, FetchError, today_madrid, window
+from common import WINDOW_DAYS, FetchError, today_madrid, window
 
 ROOT = Path(__file__).resolve().parents[2]
 DATA_FILE = ROOT / "data" / "dashboard.json"
@@ -44,12 +44,10 @@ def require_env(*names: str) -> dict[str, str]:
     return {n: os.environ[n] for n in names}
 
 
-def assemble(today: dt.date, commits: dict, seconds: dict, calendar: dict) -> dict:
+def assemble(today: dt.date, commits: dict, seconds: dict) -> dict:
     days = [{"date": d.isoformat(), "commits": commits.get(d, 0), "training_seconds": seconds.get(d, 0)}
             for d in window(today, WINDOW_DAYS)]
-    cal_days = {k.isoformat(): v for k, v in sorted(calendar["days"].items())}
-    return {"window_end": today.isoformat(), "days": days,
-            "calendar": {"total": calendar["total"], "days": cal_days}}
+    return {"window_end": today.isoformat(), "days": days}
 
 
 def validate(doc: dict) -> None:
@@ -57,25 +55,18 @@ def validate(doc: dict) -> None:
         raise FetchError("Unexpected window length")
     if any(d["commits"] < 0 or d["training_seconds"] < 0 for d in doc["days"]):
         raise FetchError("Negative values in data")
-    if not doc["calendar"]["days"]:
-        raise FetchError("Empty contribution calendar")
 
 
 def render_all(doc: dict | None) -> list[str]:
-    today = dt.date.fromisoformat(doc["window_end"]) if doc else today_madrid()
-    dash = cal = None
+    dash = None
     if doc:
         dash = {"days": [{"date": dt.date.fromisoformat(d["date"]), "commits": d["commits"],
                           "training_seconds": d["training_seconds"]} for d in doc["days"]]}
-        cal = {"total": doc["calendar"]["total"],
-               "days": {dt.date.fromisoformat(k): v for k, v in doc["calendar"]["days"].items()}}
     changed = []
     for theme in ("dark", "light"):
-        for name, svg in (("dashboard", render.render_dashboard(dash, theme)),
-                          ("calendar", render.render_calendar(cal, today, theme))):
-            path = ASSETS / f"{name}-{theme}.svg"
-            if write_if_changed(path, svg):
-                changed.append(path.name)
+        path = ASSETS / f"dashboard-{theme}.svg"
+        if write_if_changed(path, render.render_dashboard(dash, theme)):
+            changed.append(path.name)
     for name, svg in panels.static_assets().items():
         if write_if_changed(ASSETS / name, svg):
             changed.append(name)
@@ -99,14 +90,7 @@ def fetch_sources() -> tuple[dict | None, dict | None, list[str]]:
 
     token = os.environ.get("GH_STATS_TOKEN")
     if token:
-        fresh_github = dict(github or {})
-        try:
-            calendar = github_api.fetch_calendar(token, today)
-            fresh_github.update({"window_end": today.isoformat(),
-                                 "calendar": {"total": calendar["total"],
-                                             "days": {d.isoformat(): n for d, n in calendar["days"].items()}}})
-        except FetchError as error:
-            errors.append(f"GitHub contribution calendar: {error}")
+        fresh_github = {key: value for key, value in (github or {}).items() if key != "calendar"}
         try:
             commits = github_api.fetch_commits_daily(token, start, today)
             fresh_github.update({"window_end": today.isoformat(),
@@ -142,26 +126,11 @@ def fetch_sources() -> tuple[dict | None, dict | None, list[str]]:
 
 def build_document(github: dict, strava: dict) -> dict:
     today = today_madrid()
-    start = window(today)[0]
     commits = {dt.date.fromisoformat(k): v for k, v in github["commits"].items()}
     seconds = {dt.date.fromisoformat(k): v for k, v in strava["seconds"].items()}
-    calendar = {"total": github["calendar"]["total"],
-                "days": {dt.date.fromisoformat(k): v for k, v in github["calendar"]["days"].items()}}
-    doc = assemble(today, commits, seconds, calendar)
+    doc = assemble(today, commits, seconds)
     validate(doc)
     return doc
-
-
-def render_calendar_source(github: dict) -> list[str]:
-    today = today_madrid()
-    calendar = {"total": github["calendar"]["total"],
-                "days": {dt.date.fromisoformat(k): v for k, v in github["calendar"]["days"].items()}}
-    changed = []
-    for theme in ("dark", "light"):
-        path = ASSETS / f"calendar-{theme}.svg"
-        if write_if_changed(path, render.render_calendar(calendar, today, theme)):
-            changed.append(path.name)
-    return changed
 
 
 def main(argv: list[str]) -> int:
@@ -175,8 +144,6 @@ def main(argv: list[str]) -> int:
 
     github, strava, errors = fetch_sources()
     changed: list[str] = []
-    if github and github.get("calendar"):
-        changed += render_calendar_source(github)
     if github and strava:
         try:
             doc = build_document(github, strava)

@@ -27,8 +27,7 @@ def sample_doc(today=D(2026, 12, 12)):
             for i, d in enumerate(window(today))]
     days[3]["commits"] = 0  # explicit days without activity must stay in the series
     days[3]["training_seconds"] = 0
-    cal = {D(2026, 12, 12) - dt.timedelta(days=i): (i * 7) % 11 for i in range(365)}
-    return {"days": [{**d, "date": d["date"]} for d in days], "calendar": {"total": sum(cal.values()), "days": cal}}
+    return {"days": [{**d, "date": d["date"]} for d in days]}
 
 
 class TimeAndScales(unittest.TestCase):
@@ -92,13 +91,6 @@ class GitHubParsing(unittest.TestCase):
         with self.assertRaises(FetchError):
             github_api.parse_commits(self.collection([self.repo("A", [], more=True)]), D(2026, 11, 13), D(2026, 12, 12))
 
-    def test_calendar_is_separate_from_commits(self):
-        cal = github_api.parse_calendar({"contributionCalendar": {"totalContributions": 7, "weeks": [
-            {"contributionDays": [{"date": "2026-12-10", "contributionCount": 4},
-                                  {"date": "2026-12-11", "contributionCount": 3}]}]}})
-        self.assertEqual(cal["total"], 7)
-        self.assertEqual(cal["days"][D(2026, 12, 11)], 3)
-
 
 class Rendering(unittest.TestCase):
     def test_all_svgs_are_well_formed(self):
@@ -106,9 +98,7 @@ class Rendering(unittest.TestCase):
         today = D(2026, 12, 12)
         for theme in ("dark", "light"):
             for svg in (render.render_dashboard({"days": doc["days"]}, theme),
-                        render.render_dashboard(None, theme),
-                        render.render_calendar(doc["calendar"], today, theme),
-                        render.render_calendar(None, today, theme)):
+                        render.render_dashboard(None, theme)):
                 minidom.parseString(svg)
 
     def test_line_chart_has_two_lines_with_30_points_and_no_bars(self):
@@ -125,21 +115,6 @@ class Rendering(unittest.TestCase):
         svg = render.render_dashboard({"days": days}, "dark")
         self.assertIn(f"{sum(d['commits'] for d in days):,}", svg)
         self.assertIn(fmt_duration(sum(d["training_seconds"] for d in days)), svg)
-
-    def test_calendar_uses_github_green_scale_and_legend(self):
-        svg = render.render_calendar(sample_doc()["calendar"], D(2026, 12, 12), "dark")
-        for color in render.THEMES["dark"]["levels"]:
-            self.assertIn(color, svg)
-        self.assertIn(">Less<", svg)
-        self.assertIn(">More<", svg)
-        self.assertIn("Mon", svg)
-        self.assertNotIn("#ffffff", svg.split("<rect")[2])  # no white cells
-
-    def test_levels(self):
-        th = render.contribution_levels([0, 1, 2, 3, 4, 5, 6, 7, 8])
-        self.assertEqual(render.level_for(0, th), 0)
-        self.assertEqual(render.level_for(8, th), 4)
-        self.assertGreaterEqual(render.level_for(1, th), 1)
 
 
 class FailureKeepsLastValidCharts(unittest.TestCase):
@@ -177,50 +152,31 @@ class PanelsAndWidthTests(unittest.TestCase):
         import xml.dom.minidom
         import panels
         import render
-        import datetime as dt
-        today = dt.date(2026, 12, 12)
-        cal = {"total": 10, "days": {today - dt.timedelta(days=i): i % 5 for i in range(365)}}
         svgs = list(panels.static_assets().values())
-        svgs += [render.render_calendar(cal, today, t) for t in ("dark", "light")]
         svgs += [render.render_dashboard(None, t) for t in ("dark", "light")]
         for svg in svgs:
             xml.dom.minidom.parseString(svg)
             self.assertIn(f'viewBox="0 0 {render.WIDTH} ', svg)
 
-    def test_calendar_fills_width_and_uses_exact_palette(self):
-        import re
-        import render
-        import datetime as dt
-        today = dt.date(2026, 12, 12)
-        cal = {"total": 1, "days": {today - dt.timedelta(days=i): (i % 7) * 3 for i in range(365)}}
-        svg = render.render_calendar(cal, today, "dark")
-        right = max(float(x) + float(w) for x, w in re.findall(r'<rect x="([\d.]+)" y="[\d.]+" width="([\d.]+)"', svg))
-        self.assertGreater(right, render.WIDTH - 60)
-        self.assertLessEqual(right, render.WIDTH)
-        for color in ("#161b22", "#0e4429", "#006d32", "#26a641", "#39d353"):
-            self.assertIn(color, svg)
-
 
 class IndependentSources(unittest.TestCase):
-    def test_github_calendar_updates_when_strava_fails_and_cache_is_kept(self):
+    def test_github_commits_update_when_strava_fails_and_cache_is_kept(self):
         today = D(2026, 12, 12)
         with tempfile.TemporaryDirectory() as tmp:
             github_file, strava_file = Path(tmp) / "github.json", Path(tmp) / "strava.json"
             previous_strava = {"window_end": today.isoformat(), "seconds": {today.isoformat(): 90}}
             strava_file.write_text(json.dumps(previous_strava))
-            calendar = {"total": 2, "days": {today: 2}}
             with mock.patch.object(build, "GITHUB_FILE", github_file), \
                     mock.patch.object(build, "STRAVA_FILE", strava_file), \
                     mock.patch.object(build, "today_madrid", return_value=today), \
                     mock.patch.object(github_api, "fetch_commits_daily", return_value={today: 3}), \
-                    mock.patch.object(github_api, "fetch_calendar", return_value=calendar), \
                     mock.patch.object(strava_api, "refresh_access_token", return_value=("access", "refresh")), \
                     mock.patch.object(strava_api, "fetch_daily_seconds", side_effect=FetchError("HTTP 401 from www.strava.com/api/v3/athlete/activities (Authorization Error)")), \
                     mock.patch.dict(os.environ, {"GH_STATS_TOKEN": "test-gh", "STRAVA_CLIENT_ID": "id", "STRAVA_CLIENT_SECRET": "secret", "STRAVA_REFRESH_TOKEN": "refresh"}, clear=True):
                 github, strava, errors = build.fetch_sources()
-            self.assertEqual(github["calendar"]["total"], 2)
             self.assertEqual(strava, previous_strava)
             self.assertEqual(json.loads(github_file.read_text())["commits"][today.isoformat()], 3)
+            self.assertNotIn("calendar", json.loads(github_file.read_text()))
             self.assertIn("Strava:", errors[0])
 
     def test_strava_refresh_rotation_is_persisted_before_activity_fetch(self):
@@ -276,3 +232,25 @@ class HTTPDiagnostics(unittest.TestCase):
                 post_json("https://www.strava.com/api/v3/athlete/activities?page=1", None,
                           {"Authorization": "Bearer do-not-log"}, method="GET")
         self.assertNotIn("do-not-log", str(error))
+
+
+class ProfileLayoutTests(unittest.TestCase):
+    def test_readme_keeps_the_two_theme_training_chart_without_custom_calendar(self):
+        root = Path(__file__).resolve().parents[1]
+        readme = (root / "README.md").read_text(encoding="utf-8")
+        self.assertIn('srcset="assets/dashboard-light.svg"', readme)
+        self.assertIn('src="assets/dashboard-dark.svg"', readme)
+        self.assertNotIn("calendar-", readme)
+        self.assertNotIn("View full contribution history", readme)
+        self.assertNotIn("last 12 months", readme.lower())
+        root = Path(__file__).resolve().parents[1]
+        self.assertFalse((root / "assets" / "calendar-light.svg").exists())
+        self.assertFalse((root / "assets" / "calendar-dark.svg").exists())
+
+    def test_workflow_keeps_six_hour_schedule_and_strava_secret_rotation(self):
+        root = Path(__file__).resolve().parents[1]
+        workflow = (root / ".github" / "workflows" / "dashboard.yml").read_text(encoding="utf-8")
+        self.assertIn('cron: "17 */6 * * *"', workflow)
+        for secret in ("STRAVA_CLIENT_ID", "STRAVA_CLIENT_SECRET", "STRAVA_REFRESH_TOKEN", "STRAVA_TOKEN_OUT"):
+            self.assertIn(secret, workflow)
+        self.assertIn("gh secret set STRAVA_REFRESH_TOKEN", workflow)

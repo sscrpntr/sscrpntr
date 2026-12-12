@@ -1,4 +1,4 @@
-"""SVG rendering: KPI cards + dual-axis line chart, and the GitHub-style contribution calendar.
+"""SVG rendering: KPI cards and a dual-axis commits and training line chart.
 
 Every SVG uses the same 800-unit-wide viewBox and is embedded with width="100%", so all
 sections share exactly the same lateral margins. Backgrounds are transparent so the
@@ -125,80 +125,4 @@ def render_dashboard(data: dict | None, theme: str) -> str:
         label("STRAVA TRAINING TIME", 432, ly, t, spacing=1.4),
         "</svg>",
     ]
-    return "\n".join(out) + "\n"
-
-
-def contribution_levels(counts: list[int]) -> tuple[int, int, int]:
-    """Quartile thresholds over non-zero days (GitHub-like scale)."""
-    nonzero = sorted(c for c in counts if c > 0)
-    if not nonzero:
-        return (1, 2, 3)
-    pick = lambda q: nonzero[min(len(nonzero) - 1, int(len(nonzero) * q))]
-    return (pick(0.25), pick(0.5), pick(0.75))
-
-
-def level_for(count: int, thresholds: tuple[int, int, int]) -> int:
-    if count <= 0:
-        return 0
-    for level, limit in enumerate(thresholds, start=1):
-        if count <= limit:
-            return level
-    return 4
-
-
-def render_calendar(calendar: dict | None, today: dt.date, theme: str) -> str:
-    """calendar: {'total': int, 'days': {date: count}} or None (placeholder). Weeks start on Sunday.
-    The grid stretches to the full width of the image."""
-    t = THEMES[theme]
-    pad, gutter, gap, grid_top = 20, 30, 3, 64
-    if not calendar:
-        out = head(206, t, "GitHub contributions, last 12 months", "Contribution calendar (awaiting data).")
-        out.append(label("CONTRIBUTIONS / LAST 12 MONTHS", 24, 30, t, size=10, spacing=1.6))
-        out.append(label("AWAITING FIRST SYNC", WIDTH / 2, 110, t, size=11, anchor="middle", spacing=2))
-        return "\n".join(out + ["</svg>"]) + "\n"
-
-    days = calendar["days"]
-    first = min(days)
-    first_sunday = first - dt.timedelta(days=(first.weekday() + 1) % 7)
-    n_weeks = ((today - first_sunday).days // 7) + 1
-    left = pad + gutter
-    step = (WIDTH - left - pad + gap) / n_weeks
-    cell = step - gap
-    legend_y = grid_top + 7 * step + 12
-    height = legend_y + cell + 16
-    thresholds = contribution_levels(list(days.values()))
-
-    out = head(round(height, 1), t, "GitHub contributions, last 12 months",
-               "Contribution calendar with GitHub-style activity levels.")
-    out.append(label("CONTRIBUTIONS / LAST 12 MONTHS", 24, 30, t, size=10, spacing=1.6))
-    out.append(label(f'{calendar["total"]:,} CONTRIBUTIONS', WIDTH - 24, 30, t, size=10,
-                     anchor="end", fill=t["text"], spacing=1.2))
-
-    last_col, prev_month = -10, None
-    for col in range(n_weeks):
-        sunday = first_sunday + dt.timedelta(weeks=col)
-        if sunday.month != prev_month:
-            if col - last_col >= 3:
-                out.append(label(MONTHS[sunday.month - 1].title(), left + col * step, 56, t, size=9, spacing=0.4))
-                last_col = col
-            prev_month = sunday.month
-    for row, name in ((1, "Mon"), (3, "Wed"), (5, "Fri")):
-        out.append(label(name, left - 8, grid_top + row * step + cell * 0.8, t, size=9, anchor="end", spacing=0.4))
-
-    for col in range(n_weeks):
-        for row in range(7):
-            day = first_sunday + dt.timedelta(days=col * 7 + row)
-            if day < first or day > today:
-                continue
-            color = t["levels"][level_for(days.get(day, 0), thresholds)]
-            out.append(f'<rect x="{left + col * step:.2f}" y="{grid_top + row * step:.2f}" '
-                       f'width="{cell:.2f}" height="{cell:.2f}" rx="2" fill="{color}"/>')
-
-    base_x = WIDTH - pad - (5 * step + 40)
-    out.append(label("Less", base_x, legend_y + cell * 0.8, t, size=9, anchor="end", spacing=0.4))
-    for i, color in enumerate(t["levels"]):
-        out.append(f'<rect x="{base_x + 8 + i * step:.2f}" y="{legend_y:.2f}" width="{cell:.2f}" '
-                   f'height="{cell:.2f}" rx="2" fill="{color}"/>')
-    out.append(label("More", base_x + 8 + 5 * step + 4, legend_y + cell * 0.8, t, size=9, spacing=0.4))
-    out.append("</svg>")
     return "\n".join(out) + "\n"
