@@ -2,9 +2,9 @@
 
 <p align="left"> <img src="https://komarev.com/ghpvc/?username=sscrpntr&label=Profile%20views&color=0e75b6&style=flat" alt="sscrpntr" /> </p>
 
-Currently working on @vangaroo.app 
+🛠️ Currently working on @vangaroo.app 🦘
 
-💬 Ask me about **Importing cars**, I'll be happy to assist
+💬 Ask me about **Importing cars**, I'll be happy to assist (:
 
 📫 How to reach me **sergiescarpenter@gmail.com**
 
