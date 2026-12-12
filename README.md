@@ -1,32 +1,49 @@
 
 <div align="center">
+
 <img width="100%" src="https://capsule-render.vercel.app/api?type=rect&color=0:111111,100:252525&height=120&section=header&text=SERGI%20ESCARPENTER&fontSize=34&fontColor=ffffff&fontAlignY=38&desc=INDEPENDENT%20PRODUCT%20BUILDER&descSize=12&descAlignY=70" alt="Sergi Escarpenter" />
 
 <a href="https://sscrpntr.com"><img src="https://img.shields.io/badge/WEBSITE-171717?style=flat-square&logo=googlechrome&logoColor=white" alt="Website" /></a>
 <a href="https://github.com/sscrpntr"><img src="https://img.shields.io/badge/GITHUB-171717?style=flat-square&logo=github&logoColor=white" alt="GitHub" /></a>
 
-<h3>Business mindset. Engineering approach.</h3>
+**Business mindset. Engineering approach.**
 
 Building software, digital products and infrastructure for real-world businesses.
 
 </div>
 
-## 01 / Profile
+---
 
-Independent product builder with a background in business management and the automotive industry. Combining business experience and technology to build practical digital solutions.
+<sub><b>01 / PROFILE</b></sub>
+
+Independent product builder with a background in business management and the automotive industry. Combining business experience and technology to build practical, efficient digital solutions.
 
 <div align="center">
 <table>
 <tr>
-<td width="200" align="center"><sub>FOCUS</sub><br><b>Digital products</b></td>
-<td width="200" align="center"><sub>INDUSTRY</sub><br><b>Mobility & Business</b></td>
-<td width="200" align="center"><sub>DEVELOPMENT</sub><br><b>Web & Native</b></td>
-<td width="200" align="center"><sub>INFRASTRUCTURE</sub><br><b>Self-hosted</b></td>
+<td width="200" align="center">
+<sub>FOCUS</sub><br>
+<b>Digital products</b>
+</td>
+<td width="200" align="center">
+<sub>INDUSTRY</sub><br>
+<b>Mobility & Business</b>
+</td>
+<td width="200" align="center">
+<sub>DEVELOPMENT</sub><br>
+<b>Web & Native</b>
+</td>
+<td width="200" align="center">
+<sub>INFRASTRUCTURE</sub><br>
+<b>Self-hosted</b>
+</td>
 </tr>
 </table>
 </div>
 
-## 02 / Selected projects
+---
+
+<sub><b>02 / SELECTED PROJECTS</b></sub>
 
 <table>
 <tr>
@@ -91,7 +108,9 @@ Independent product builder with a background in business management and the aut
 </tr>
 </table>
 
-## 03 / Technology
+---
+
+<sub><b>03 / TECHNOLOGY</b></sub>
 
 <table>
 <tr>
@@ -135,31 +154,34 @@ Independent product builder with a background in business management and the aut
 </tr>
 </table>
 
-<sub>DEPLOYMENT & OPERATIONS</sub>
+<sub><b>DEPLOYMENT & OPERATIONS</b></sub>
 
 `GitHub Actions` `Kamal` `Docker Compose` `Backups` `Monitoring` `Self-hosting`
 
-## 04 / Development activity
+---
+
+<sub><b>04 / DEVELOPMENT ACTIVITY</b></sub>
 
 <div align="center">
 
 <a href="https://github.com/sscrpntr">
-<img width="100%" src="https://ghchart.rshah.org/39d353/sscrpntr" alt="Annual GitHub contribution calendar" />
+<img width="100%" src="https://github-readme-activity-graph.vercel.app/graph?username=sscrpntr&theme=github-dark&hide_border=true&area=true" alt="GitHub Activity Graph" />
 </a>
 
-<a href="https://github.com/sscrpntr">
-<img width="100%" src="https://gitshine.com/graph?username=sscrpntr&theme=github-dark&hide_border=true&area=true" alt="GitHub daily activity graph" />
-</a>
+<img width="49%" src="https://github-readme-stats.vercel.app/api?username=sscrpntr&show_icons=true&theme=github_dark&hide_border=true&include_all_commits=true" alt="GitHub Statistics" />
+<img width="49%" src="https://github-readme-stats.vercel.app/api/top-langs/?username=sscrpntr&layout=compact&theme=github_dark&hide_border=true&langs_count=6" alt="Most Used Languages" />
 
-<img width="75%" src="https://streak-stats.demolab.com?user=sscrpntr&theme=github-dark-blue&hide_border=true" alt="GitHub contribution streak" />
+<img width="70%" src="https://streak-stats.demolab.com?user=sscrpntr&theme=github-dark-blue&hide_border=true" alt="GitHub Contribution Streak" />
 
 </div>
 
-<sub>Contribution statistics may not fully reflect private repository activity. <a href="https://github.com/sscrpntr">View full GitHub activity.</a></sub>
+<sub>Statistics may not fully reflect private repository activity. <a href="https://github.com/sscrpntr">View full contribution history.</a></sub>
 
-## 05 / Collaboration
+---
 
-Building digital solutions for businesses and entrepreneurs.
+<sub><b>05 / COLLABORATION</b></sub>
+
+Building digital solutions for businesses and entrepreneurs looking to improve their operations through technology.
 
 <table>
 <tr>
@@ -183,13 +205,19 @@ Building digital solutions for businesses and entrepreneurs.
 </table>
 
 <div align="center">
+
 <a href="https://sscrpntr.com"><img src="https://img.shields.io/badge/GET_IN_TOUCH-171717?style=flat-square&logo=googlechrome&logoColor=white" alt="Get in touch" /></a>
+
 </div>
 
 ---
 
 <div align="center">
-<sub>SSCRPNTR / BUSINESS · TECHNOLOGY · MOBILITY</sub><br>
-<b>S.</b><br>
+
+<sub>SSCRPNTR / BUSINESS · TECHNOLOGY · MOBILITY</sub>
+
+**S.**
+
 <sub>Designed to solve real problems.</sub>
+
 </div>
