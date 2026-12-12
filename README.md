@@ -53,8 +53,6 @@ Independent product builder with a background in business management and the aut
 <img width="100%" src="assets/dashboard-dark.svg" alt="Daily GitHub commits versus daily Strava training hours, last 30 days">
 </picture>
 
-<sub>Training time is Strava moving time across all sports. Only daily aggregates are published, never routes or locations. Days are Europe/Madrid. Updated every 6 hours by GitHub Actions.</sub>
-
 ---
 
 <sub><b>05 / COLLABORATION</b></sub>
