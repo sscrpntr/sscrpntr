@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 64" width="800" height="64" role="img" aria-labelledby="t d" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace">
+<title id="t">Collaboration</title><desc id="d">Web, mobile, business and infrastructure.</desc>
+<rect x="0.5" y="0.5" width="799" height="63" rx="6" fill="none" stroke="#30363d"/>
+<text x="100" y="28" font-size="13" text-anchor="middle" fill="#f2f2f2" font-weight="700" letter-spacing="0">Web</text>
+<text x="100" y="46" font-size="10" text-anchor="middle" fill="#8b949e" font-weight="400" letter-spacing="0">Custom platforms</text>
+<line x1="200" y1="12" x2="200" y2="52" stroke="#21262d"/>
+<text x="300" y="28" font-size="13" text-anchor="middle" fill="#f2f2f2" font-weight="700" letter-spacing="0">Mobile</text>
+<text x="300" y="46" font-size="10" text-anchor="middle" fill="#8b949e" font-weight="400" letter-spacing="0">iOS &amp; Android</text>
+<line x1="400" y1="12" x2="400" y2="52" stroke="#21262d"/>
+<text x="500" y="28" font-size="13" text-anchor="middle" fill="#f2f2f2" font-weight="700" letter-spacing="0">Business</text>
+<text x="500" y="46" font-size="10" text-anchor="middle" fill="#8b949e" font-weight="400" letter-spacing="0">Management &amp; automation</text>
+<line x1="600" y1="12" x2="600" y2="52" stroke="#21262d"/>
+<text x="700" y="28" font-size="13" text-anchor="middle" fill="#f2f2f2" font-weight="700" letter-spacing="0">Infrastructure</text>
+<text x="700" y="46" font-size="10" text-anchor="middle" fill="#8b949e" font-weight="400" letter-spacing="0">Self-hosted solutions</text>
+</svg>
