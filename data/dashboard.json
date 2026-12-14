@@ -2,11 +2,6 @@
  "days": [
   {
    "commits": 0,
-   "date": "2026-11-14",
-   "training_seconds": 15527
-  },
-  {
-   "commits": 0,
    "date": "2026-11-15",
    "training_seconds": 8761
   },
@@ -81,7 +76,7 @@
    "training_seconds": 4417
   },
   {
-   "commits": 47,
+   "commits": 49,
    "date": "2026-11-30",
    "training_seconds": 3644
   },
@@ -146,10 +141,15 @@
    "training_seconds": 0
   },
   {
-   "commits": 0,
+   "commits": 29,
    "date": "2026-12-13",
+   "training_seconds": 0
+  },
+  {
+   "commits": 0,
+   "date": "2026-12-14",
    "training_seconds": 0
   }
  ],
- "window_end": "2026-12-13"
+ "window_end": "2026-12-14"
 }
