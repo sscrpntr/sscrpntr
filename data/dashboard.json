@@ -1,11 +1,6 @@
 {
  "days": [
   {
-   "commits": 6,
-   "date": "2026-11-16",
-   "training_seconds": 5298
-  },
-  {
    "commits": 0,
    "date": "2026-11-17",
    "training_seconds": 12816
@@ -146,10 +141,15 @@
    "training_seconds": 2372
   },
   {
-   "commits": 3,
+   "commits": 5,
    "date": "2026-12-15",
+   "training_seconds": 4686
+  },
+  {
+   "commits": 0,
+   "date": "2026-12-16",
    "training_seconds": 0
   }
  ],
- "window_end": "2026-12-15"
+ "window_end": "2026-12-16"
 }
