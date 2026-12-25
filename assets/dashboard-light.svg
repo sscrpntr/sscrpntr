@@ -7,7 +7,7 @@
 <text x="378" y="38" font-size="9" text-anchor="end" fill="#6e7781" font-weight="400" letter-spacing="1.0">26 NOV - 25 DEC</text>
 <rect x="406" y="16" width="378" height="72" rx="4" fill="#1f2328" fill-opacity="0.03" stroke="#d0d7de"/>
 <text x="422" y="38" font-size="10" text-anchor="start" fill="#6e7781" font-weight="400" letter-spacing="1.6">TOTAL TRAINING TIME</text>
-<text x="422" y="70" font-size="28" text-anchor="start" fill="#1f2328" font-weight="600" letter-spacing="0">18h 37m</text>
+<text x="422" y="70" font-size="28" text-anchor="start" fill="#1f2328" font-weight="600" letter-spacing="0">23h 36m</text>
 <text x="768" y="38" font-size="9" text-anchor="end" fill="#6e7781" font-weight="400" letter-spacing="1.0">26 NOV - 25 DEC</text>
 <text x="52" y="116" font-size="9" text-anchor="start" fill="#6e7781" font-weight="400" letter-spacing="1.2">COMMITS</text>
 <text x="748" y="116" font-size="9" text-anchor="end" fill="#FC5200" font-weight="400" letter-spacing="1.2">HOURS</text>
@@ -32,9 +32,9 @@
 <text x="244" y="310" font-size="10" text-anchor="middle" fill="#6e7781" font-weight="400" letter-spacing="0.6">04 DEC</text>
 <text x="76" y="310" font-size="10" text-anchor="middle" fill="#6e7781" font-weight="400" letter-spacing="0.6">27 NOV</text>
 <polyline points="52.0,279.9 76.0,271.8 100.0,253.6 124.0,233.3 148.0,190.8 172.0,261.6 196.0,273.8 220.0,225.2 244.0,290.0 268.0,283.9 292.0,290.0 316.0,290.0 340.0,290.0 364.0,277.9 388.0,245.4 412.0,211.0 436.0,209.0 460.0,229.2 484.0,281.9 508.0,279.9 532.0,290.0 556.0,288.0 580.0,290.0 604.0,279.9 628.0,277.9 652.0,290.0 676.0,281.9 700.0,283.9 724.0,290.0 748.0,290.0" fill="none" stroke="#1f2328" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
-<polyline points="52.0,289.4 76.0,266.1 100.0,275.3 124.0,265.2 148.0,269.5 172.0,276.8 196.0,271.9 220.0,272.4 244.0,272.5 268.0,283.4 292.0,204.2 316.0,255.5 340.0,290.0 364.0,290.0 388.0,290.0 412.0,278.2 436.0,290.0 460.0,290.0 484.0,276.7 508.0,263.6 532.0,290.0 556.0,290.0 580.0,288.1 604.0,266.4 628.0,289.9 652.0,284.3 676.0,290.0 700.0,273.4 724.0,290.0 748.0,290.0" fill="none" stroke="#FC5200" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="52.0,289.4 76.0,266.1 100.0,275.3 124.0,265.2 148.0,269.5 172.0,276.8 196.0,271.9 220.0,272.4 244.0,272.5 268.0,283.4 292.0,204.2 316.0,255.5 340.0,290.0 364.0,290.0 388.0,290.0 412.0,278.2 436.0,290.0 460.0,290.0 484.0,276.7 508.0,263.6 532.0,290.0 556.0,290.0 580.0,288.1 604.0,261.2 628.0,289.9 652.0,278.9 676.0,266.0 700.0,273.4 724.0,262.5 748.0,251.1" fill="none" stroke="#FC5200" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
 <circle cx="748.0" cy="290.0" r="2.5" fill="#1f2328"/>
-<circle cx="748.0" cy="290.0" r="2.5" fill="#FC5200"/>
+<circle cx="748.0" cy="251.1" r="2.5" fill="#FC5200"/>
 <line x1="224" y1="339" x2="244" y2="339" stroke="#1f2328" stroke-width="1.5"/>
 <text x="252" y="342" font-size="10" text-anchor="start" fill="#6e7781" font-weight="400" letter-spacing="1.4">GITHUB COMMITS</text>
 <line x1="404" y1="339" x2="424" y2="339" stroke="#FC5200" stroke-width="1.5"/>
