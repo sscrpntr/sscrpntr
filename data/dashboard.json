@@ -143,12 +143,12 @@
   {
    "commits": 0,
    "date": "2026-12-28",
-   "training_seconds": 5868
+   "training_seconds": 6882
   },
   {
    "commits": 0,
    "date": "2026-12-29",
-   "training_seconds": 0
+   "training_seconds": 13160
   }
  ],
  "window_end": "2026-12-29"
