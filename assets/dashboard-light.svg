@@ -3,12 +3,12 @@
 <rect x="0.5" y="0.5" width="799" height="359" rx="6" fill="none" stroke="#d0d7de"/>
 <rect x="16" y="16" width="378" height="72" rx="4" fill="#1f2328" fill-opacity="0.03" stroke="#d0d7de"/>
 <text x="32" y="38" font-size="10" text-anchor="start" fill="#6e7781" font-weight="400" letter-spacing="1.6">TOTAL COMMITS</text>
-<text x="32" y="70" font-size="28" text-anchor="start" fill="#1f2328" font-weight="600" letter-spacing="0">208</text>
-<text x="378" y="38" font-size="9" text-anchor="end" fill="#6e7781" font-weight="400" letter-spacing="1.0">02 DEC - 31 DEC</text>
+<text x="32" y="70" font-size="28" text-anchor="start" fill="#1f2328" font-weight="600" letter-spacing="0">200</text>
+<text x="378" y="38" font-size="9" text-anchor="end" fill="#6e7781" font-weight="400" letter-spacing="1.0">03 DEC - 01 JAN</text>
 <rect x="406" y="16" width="378" height="72" rx="4" fill="#1f2328" fill-opacity="0.03" stroke="#d0d7de"/>
 <text x="422" y="38" font-size="10" text-anchor="start" fill="#6e7781" font-weight="400" letter-spacing="1.6">TOTAL TRAINING TIME</text>
-<text x="422" y="70" font-size="28" text-anchor="start" fill="#1f2328" font-weight="600" letter-spacing="0">34h 26m</text>
-<text x="768" y="38" font-size="9" text-anchor="end" fill="#6e7781" font-weight="400" letter-spacing="1.0">02 DEC - 31 DEC</text>
+<text x="422" y="70" font-size="28" text-anchor="start" fill="#1f2328" font-weight="600" letter-spacing="0">33h 33m</text>
+<text x="768" y="38" font-size="9" text-anchor="end" fill="#6e7781" font-weight="400" letter-spacing="1.0">03 DEC - 01 JAN</text>
 <text x="52" y="116" font-size="9" text-anchor="start" fill="#6e7781" font-weight="400" letter-spacing="1.2">COMMITS</text>
 <text x="748" y="116" font-size="9" text-anchor="end" fill="#FC5200" font-weight="400" letter-spacing="1.2">HOURS</text>
 <line x1="52" y1="290" x2="748" y2="290" stroke="#e6e8eb" stroke-width="1"/>
@@ -26,15 +26,15 @@
 <line x1="52" y1="128" x2="748" y2="128" stroke="#e6e8eb" stroke-width="1"/>
 <text x="44" y="131" font-size="10" text-anchor="end" fill="#6e7781" font-weight="400" letter-spacing="0">40</text>
 <text x="756" y="131" font-size="10" text-anchor="start" fill="#FC5200" font-weight="400" letter-spacing="0">8</text>
-<text x="748" y="310" font-size="10" text-anchor="middle" fill="#6e7781" font-weight="400" letter-spacing="0.6">31 DEC</text>
-<text x="580" y="310" font-size="10" text-anchor="middle" fill="#6e7781" font-weight="400" letter-spacing="0.6">24 DEC</text>
-<text x="412" y="310" font-size="10" text-anchor="middle" fill="#6e7781" font-weight="400" letter-spacing="0.6">17 DEC</text>
-<text x="244" y="310" font-size="10" text-anchor="middle" fill="#6e7781" font-weight="400" letter-spacing="0.6">10 DEC</text>
-<text x="76" y="310" font-size="10" text-anchor="middle" fill="#6e7781" font-weight="400" letter-spacing="0.6">03 DEC</text>
-<polyline points="52.0,257.6 76.0,160.4 100.0,290.0 124.0,277.9 148.0,290.0 172.0,290.0 196.0,290.0 220.0,265.7 244.0,200.9 268.0,132.1 292.0,128.0 316.0,168.5 340.0,273.8 364.0,269.8 388.0,290.0 412.0,285.9 436.0,290.0 460.0,269.8 484.0,265.7 508.0,290.0 532.0,273.8 556.0,277.9 580.0,290.0 604.0,290.0 628.0,290.0 652.0,290.0 676.0,290.0 700.0,290.0 724.0,290.0 748.0,290.0" fill="none" stroke="#1f2328" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
-<polyline points="52.0,271.9 76.0,272.4 100.0,272.5 124.0,283.4 148.0,204.2 172.0,255.5 196.0,290.0 220.0,290.0 244.0,290.0 268.0,278.2 292.0,290.0 316.0,290.0 340.0,276.7 364.0,263.6 388.0,290.0 412.0,290.0 436.0,288.1 460.0,261.2 484.0,289.9 508.0,278.9 532.0,266.0 556.0,273.4 580.0,262.5 604.0,251.1 628.0,235.1 652.0,232.7 676.0,251.3 700.0,216.0 724.0,224.9 748.0,262.8" fill="none" stroke="#FC5200" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="748" y="310" font-size="10" text-anchor="middle" fill="#6e7781" font-weight="400" letter-spacing="0.6">01 JAN</text>
+<text x="580" y="310" font-size="10" text-anchor="middle" fill="#6e7781" font-weight="400" letter-spacing="0.6">25 DEC</text>
+<text x="412" y="310" font-size="10" text-anchor="middle" fill="#6e7781" font-weight="400" letter-spacing="0.6">18 DEC</text>
+<text x="244" y="310" font-size="10" text-anchor="middle" fill="#6e7781" font-weight="400" letter-spacing="0.6">11 DEC</text>
+<text x="76" y="310" font-size="10" text-anchor="middle" fill="#6e7781" font-weight="400" letter-spacing="0.6">04 DEC</text>
+<polyline points="52.0,160.4 76.0,290.0 100.0,277.9 124.0,290.0 148.0,290.0 172.0,290.0 196.0,265.7 220.0,200.9 244.0,132.1 268.0,128.0 292.0,168.5 316.0,273.8 340.0,269.8 364.0,290.0 388.0,285.9 412.0,290.0 436.0,269.8 460.0,265.7 484.0,290.0 508.0,273.8 532.0,277.9 556.0,290.0 580.0,290.0 604.0,290.0 628.0,290.0 652.0,290.0 676.0,290.0 700.0,290.0 724.0,290.0 748.0,290.0" fill="none" stroke="#1f2328" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="52.0,272.4 76.0,272.5 100.0,283.4 124.0,204.2 148.0,255.5 172.0,290.0 196.0,290.0 220.0,290.0 244.0,278.2 268.0,290.0 292.0,290.0 316.0,276.7 340.0,263.6 364.0,290.0 388.0,290.0 412.0,288.1 436.0,261.2 460.0,289.9 484.0,278.9 508.0,266.0 532.0,273.4 556.0,262.5 580.0,251.1 604.0,235.1 628.0,232.7 652.0,251.3 676.0,216.0 700.0,224.9 724.0,262.8 748.0,290.0" fill="none" stroke="#FC5200" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
 <circle cx="748.0" cy="290.0" r="2.5" fill="#1f2328"/>
-<circle cx="748.0" cy="262.8" r="2.5" fill="#FC5200"/>
+<circle cx="748.0" cy="290.0" r="2.5" fill="#FC5200"/>
 <line x1="224" y1="339" x2="244" y2="339" stroke="#1f2328" stroke-width="1.5"/>
 <text x="252" y="342" font-size="10" text-anchor="start" fill="#6e7781" font-weight="400" letter-spacing="1.4">GITHUB COMMITS</text>
 <line x1="404" y1="339" x2="424" y2="339" stroke="#FC5200" stroke-width="1.5"/>
